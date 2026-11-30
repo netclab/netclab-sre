@@ -1,0 +1,65 @@
+kind: CustomResourceStateMetrics
+spec:
+  resources:
+  - groupVersionKind:
+      group: iosxe.netclab.dev
+      version: v1alpha1
+      kind: TunnelInterface
+    # The names are the contract the rules read: set here, not left to the default prefix.
+    metricNamePrefix: netclab_iosxe_tunnelinterface
+    labelsFromPath:
+      namespace: [metadata, namespace]
+      name: [metadata, name]
+      device: [spec, deviceRef, name]
+      interface: [spec, name]
+    metrics:
+    - name: condition
+      help: Each condition of the object, 1 when its status is True.
+      each:
+        type: Gauge
+        gauge:
+          path: [status, conditions]
+          labelsFromPath:
+            condition: [type]
+            reason: [reason]
+          valueFrom: [status]
+    - name: oper_interface_info
+      help: Operational state of the tunnel interface at the provider's last poll.
+      each:
+        type: Info
+        info:
+          path: [status, oper]
+          labelsFromPath:
+            state: [interface]
+    - name: oper_peer_info
+      help: Each peer of the tunnel and the state of its IKEv2 SA, such as active or none.
+      each:
+        type: Info
+        info:
+          path: [status, oper, peers]
+          labelsFromPath:
+            peer: [address]
+            ike_sa: [ikeSA]
+    - name: drift_info
+      help: A field whose value in the spec the router lacks.
+      each:
+        type: Info
+        info:
+          path: [status, drift]
+          labelsFromPath:
+            field: [field]
+    - name: extra_info
+      help: In Replace, a field the router has beyond the spec, such as shutdown.
+      each:
+        type: Info
+        info:
+          path: [status, extra]
+          labelsFromPath:
+            field: [field]
+    - name: reverted_time
+      help: When the last write put drift or extra values back, as a Unix time.
+      each:
+        type: Gauge
+        gauge:
+          path: [status, reverted]
+          valueFrom: [time]

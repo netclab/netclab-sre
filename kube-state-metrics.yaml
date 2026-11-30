@@ -1,0 +1,12 @@
+customResourceState:
+  enabled: true
+  # KSM reads one config; the ConfigMap is made from the files under <package>/, so the
+  # chart does not create it
+  create: false
+  name: netclab-sre
+  key: config.yaml
+rbac:
+  extraRules:
+  - apiGroups: [iosxe.netclab.dev]
+    resources: [tunnelinterfaces]
+    verbs: [list, watch]
