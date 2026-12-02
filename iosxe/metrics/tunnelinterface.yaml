@@ -12,7 +12,40 @@ spec:
       name: [metadata, name]
       device: [spec, deviceRef, name]
       interface: [spec, name]
+      policy: [spec, managementPolicy]
     metrics:
+    - name: generation
+      help: Generation of the spec, raised by each change of the spec.
+      each:
+        type: Gauge
+        gauge:
+          path: [metadata]
+          valueFrom: [generation]
+    - name: condition_observed_generation
+      help: >-
+        Generation of the spec each condition was last set for; a Ready for an older
+        generation says nothing of the current spec.
+      each:
+        type: Gauge
+        gauge:
+          path: [status, conditions]
+          labelsFromPath:
+            condition: [type]
+          valueFrom: [observedGeneration]
+    - name: confirmed_generation
+      help: Generation of the spec the last GET found on the router.
+      each:
+        type: Gauge
+        gauge:
+          path: [status, confirmed]
+          valueFrom: [generation]
+    - name: confirmed_time
+      help: When the provider had the last GET that found the spec on the router, as a Unix time.
+      each:
+        type: Gauge
+        gauge:
+          path: [status, confirmed]
+          valueFrom: [time]
     - name: condition
       help: Each condition of the object, 1 when its status is True.
       each:
@@ -23,23 +56,6 @@ spec:
             condition: [type]
             reason: [reason]
           valueFrom: [status]
-    - name: oper_interface_info
-      help: Operational state of the tunnel interface at the provider's last poll.
-      each:
-        type: Info
-        info:
-          path: [status, oper]
-          labelsFromPath:
-            state: [interface]
-    - name: oper_peer_info
-      help: Each peer of the tunnel and the state of its IKEv2 SA, such as active or none.
-      each:
-        type: Info
-        info:
-          path: [status, oper, peers]
-          labelsFromPath:
-            peer: [address]
-            ike_sa: [ikeSA]
     - name: drift_info
       help: A field whose value in the spec the router lacks.
       each:

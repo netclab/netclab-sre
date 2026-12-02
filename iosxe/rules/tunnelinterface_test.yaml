@@ -1,0 +1,93 @@
+rule_files:
+- tunnelinterface.yaml
+evaluation_interval: 30s
+tests:
+- interval: 30s
+  input_series:
+  # r1: confirmed at 0s; the spec changed at 30s and the write turned Ready at once; a GET
+  # confirmed the change at 60s; then no GET came again.
+  - series: netclab_iosxe_tunnelinterface_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 10 11 11 11 11 11 11
+  - series: netclab_iosxe_tunnelinterface_condition{condition="Ready",customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace",reason="Available"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_confirmed_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 10 10 11 11 11 11 11
+  - series: netclab_iosxe_tunnelinterface_confirmed_time{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 0 0 60 60 60 60 60
+  # r3: confirmed and fresh, but a drift made Ready False.
+  - series: netclab_iosxe_tunnelinterface_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r3",interface="Tunnel0",name="r3--tunnel0--d311cfe5",namespace="lab",policy="Merge"}
+    values: 6 6 6 6 6 6 6
+  - series: netclab_iosxe_tunnelinterface_condition{condition="Ready",customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r3",interface="Tunnel0",name="r3--tunnel0--d311cfe5",namespace="lab",policy="Merge",reason="Creating"}
+    values: 0 0 0 0 0 0 0
+  - series: netclab_iosxe_tunnelinterface_confirmed_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r3",interface="Tunnel0",name="r3--tunnel0--d311cfe5",namespace="lab",policy="Merge"}
+    values: 6 6 6 6 6 6 6
+  - series: netclab_iosxe_tunnelinterface_confirmed_time{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r3",interface="Tunnel0",name="r3--tunnel0--d311cfe5",namespace="lab",policy="Merge"}
+    values: 0 30 60 90 120 150 180
+  # r2: Ready, never confirmed.
+  - series: netclab_iosxe_tunnelinterface_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r2",interface="Tunnel1",name="r2--tunnel1--00000000",namespace="lab",policy="Replace"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_condition{condition="Ready",customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r2",interface="Tunnel1",name="r2--tunnel1--00000000",namespace="lab",policy="Replace",reason="Available"}
+    values: 1 1 1 1 1 1 1
+  # r4: Observe, out of intent_held.
+  - series: netclab_iosxe_tunnelinterface_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r4",interface="Tunnel0",name="r4--tunnel0--d311cfe5",namespace="lab",policy="Observe"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_condition{condition="Ready",customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r4",interface="Tunnel0",name="r4--tunnel0--d311cfe5",namespace="lab",policy="Observe",reason="Available"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_confirmed_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r4",interface="Tunnel0",name="r4--tunnel0--d311cfe5",namespace="lab",policy="Observe"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_confirmed_time{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r4",interface="Tunnel0",name="r4--tunnel0--d311cfe5",namespace="lab",policy="Observe"}
+    values: 0 30 60 90 120 150 180
+  # r5, as in shutdown-confirmed.log: confirmed at 0s, its last revert before that; a change
+  # by hand put back at 60s, the status never showing it; a GET confirmed the spec at 120s.
+  - series: netclab_iosxe_tunnelinterface_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 12 12 12 12 12 12 12
+  - series: netclab_iosxe_tunnelinterface_condition{condition="Ready",customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace",reason="Available"}
+    values: 1 1 1 1 1 1 1
+  - series: netclab_iosxe_tunnelinterface_confirmed_generation{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 12 12 12 12 12 12 12
+  - series: netclab_iosxe_tunnelinterface_confirmed_time{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: 0 0 0 0 120 120 120
+  - series: netclab_iosxe_tunnelinterface_reverted_time{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+    values: -60 -60 60 60 60 60 60
+  promql_expr_test:
+  - expr: netclab_iosxe_tunnelinterface:intent_held
+    eval_time: 0s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 1
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r3",interface="Tunnel0",name="r3--tunnel0--d311cfe5",namespace="lab",policy="Merge"}
+      value: 0
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r2",interface="Tunnel1",name="r2--tunnel1--00000000",namespace="lab",policy="Replace"}
+      value: 0
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 1
+  # Put back at 60s, not yet confirmed again, though the last confirmation is fresh.
+  - expr: netclab_iosxe_tunnelinterface:intent_held{device="r5"}
+    eval_time: 90s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 0
+  # Confirmed again at 120s.
+  - expr: netclab_iosxe_tunnelinterface:intent_held{device="r5"}
+    eval_time: 150s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r5",interface="Tunnel0",name="r5--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 1
+  # Ready after the write, the change not yet confirmed.
+  - expr: netclab_iosxe_tunnelinterface:intent_held{device="r1"}
+    eval_time: 30s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 0
+  # Confirmed at 60s, still fresh 90s later.
+  - expr: netclab_iosxe_tunnelinterface:intent_held{device="r1"}
+    eval_time: 150s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 1
+  # 120s without a GET.
+  - expr: netclab_iosxe_tunnelinterface:intent_held{device="r1"}
+    eval_time: 180s
+    exp_samples:
+    - labels: netclab_iosxe_tunnelinterface:intent_held{customresource_group="iosxe.netclab.dev",customresource_kind="TunnelInterface",customresource_version="v1alpha1",device="r1",interface="Tunnel0",name="r1--tunnel0--d311cfe5",namespace="lab",policy="Replace"}
+      value: 0
