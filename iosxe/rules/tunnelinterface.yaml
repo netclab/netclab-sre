@@ -1,0 +1,28 @@
+groups:
+- name: netclab-iosxe-tunnelinterface
+  rules:
+  # Ready turns True once a write succeeds; status.confirmed moves only with a GET that found
+  # the spec of that generation. 120 s is two polls at provider-http's default --poll=1m, to
+  # be changed with it: a GET older than that means the automation no longer reads the
+  # router. A write that put drift or extra back after the last confirmation means the router
+  # did not conform, and no GET has shown it does again: the reconcile that finds a change by
+  # hand undoes it at once, and the status never shows the drift. An object never confirmed
+  # counts as 0. Observe writes nothing, so a drift there is no fault of the automation.
+  - record: netclab_iosxe_tunnelinterface:intent_held
+    expr: |
+      (
+        (
+          max without (reason, condition) (
+            netclab_iosxe_tunnelinterface_condition{condition="Ready", policy!="Observe"}
+          )
+          * (
+            netclab_iosxe_tunnelinterface_confirmed_generation
+            == bool netclab_iosxe_tunnelinterface_generation
+          )
+          * (time() - netclab_iosxe_tunnelinterface_confirmed_time < bool 120)
+        )
+        unless
+        netclab_iosxe_tunnelinterface_reverted_time > netclab_iosxe_tunnelinterface_confirmed_time
+      )
+      or on (namespace, name)
+      0 * netclab_iosxe_tunnelinterface_generation{policy!="Observe"}
