@@ -1,5 +1,8 @@
 groups:
+# The rules run in order, each reading what the ones above it recorded at the same
+# evaluation. A run of zeros is counted in samples, so the interval is part of the rules.
 - name: netclab-iosxe-tunnelinterface
+  interval: 30s
   rules:
   # Ready turns True once a write succeeds; status.confirmed moves only with a GET that found
   # the spec of that generation. 120 s is two polls at provider-http's default --poll=1m, to
@@ -26,3 +29,23 @@ groups:
       )
       or on (namespace, name)
       0 * netclab_iosxe_tunnelinterface_generation{policy!="Observe"}
+
+  # One series per object: policy is a label taken from the spec, and a change of the
+  # managementPolicy would otherwise split a run of zeros in two.
+  - record: netclab_iosxe_tunnelinterface:held
+    expr: max without (policy) (netclab_iosxe_tunnelinterface:intent_held)
+
+  # 1 when this sample and the four before it are 0, otherwise 0. The range is open on the
+  # left, so 2m30s holds five. Four zeros are 120 s, two polls: a change confirmed by the
+  # next GET takes two or three, one GET lost after it four or five. No sample while the
+  # five are not all there, so a gap in the monitoring is never read as a run; nor for an
+  # object younger than 600 s, whose creation waits on `after`.
+  - record: netclab_iosxe_tunnelinterface:overdue
+    expr: |
+      (
+        max_over_time(netclab_iosxe_tunnelinterface:held[2m30s]) == bool 0
+        and on (namespace, name)
+        count_over_time(netclab_iosxe_tunnelinterface:held[2m30s]) == 5
+      )
+      and on (namespace, name)
+      time() - max without (policy) (netclab_iosxe_tunnelinterface_created_time) > 600
