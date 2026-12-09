@@ -1,0 +1,18 @@
+# kube-state-metrics is installed apart, with the monitors.
+kube-state-metrics:
+  enabled: false
+server:
+  global:
+    # One scrape of kube-state-metrics per timeslice.
+    scrape_interval: 30s
+  # The ConfigMap is made from the files under <package>/rules/, so the rules stay as
+  # promtool tests them.
+  extraConfigmapMounts:
+  - name: netclab-sre-rules
+    mountPath: /etc/netclab-sre
+    configMap: netclab-sre-rules
+    readOnly: true
+serverFiles:
+  prometheus.yml:
+    rule_files:
+    - /etc/netclab-sre/*.yaml

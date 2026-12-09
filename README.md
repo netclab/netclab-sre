@@ -76,9 +76,44 @@ first two. Changes confirmed within the time to restore, and reverts confirmed w
 cost nothing. Open: the values, and whether a target holds per object, per device, per
 namespace or for all of them together.
 
+## Quick start
+
+A cluster with configuration-iosxe v0.5.0 or later and its objects, Helm, and a clone of this
+repository. kube-state-metrics with the monitors, and Prometheus with the rules:
+
+```bash
+kubectl create namespace monitoring
+kubectl -n monitoring create configmap netclab-sre \
+  --from-file=config.yaml=iosxe/metrics/tunnelinterface.yaml
+kubectl -n monitoring create configmap netclab-sre-rules \
+  --from-file=iosxe/rules/tunnelinterface.yaml
+helm install ksm oci://ghcr.io/prometheus-community/charts/kube-state-metrics \
+  -n monitoring -f kube-state-metrics.yaml --wait
+helm install prometheus oci://ghcr.io/prometheus-community/charts/prometheus \
+  -n monitoring -f prometheus.yaml --wait
+```
+
+After five timeslices, `overdue` of each object older than 600 s:
+
+```bash
+kubectl -n monitoring port-forward svc/prometheus-server 9090:80 &
+curl -s -G --data-urlencode 'query=netclab_iosxe_tunnelinterface:overdue' \
+  localhost:9090/api/v1/query | jq -r '.data.result[] | "\(.metric.name) \(.value[1])"'
+```
+
+```console
+r3--tunnel0--d311cfe5 0
+r1--tunnel0--d311cfe5 0
+```
+
+With kube-prometheus-stack, the groups of a rules file go into a PrometheusRule as they are.
+
 ## Layout
 
 - `<package>/metrics/`: kube-state-metrics Custom Resource State monitors, which turn the
   status of the objects into metrics.
 - `<package>/rules/`: Prometheus recording rules, with their promtool tests.
-- `kube-state-metrics.yaml`: values for the kube-state-metrics chart.
+- `kube-state-metrics.yaml`: values for the kube-state-metrics chart, which reads the
+  monitors from the ConfigMap `netclab-sre`.
+- `prometheus.yaml`: values for the prometheus chart, which reads the rules from the
+  ConfigMap `netclab-sre-rules`.
