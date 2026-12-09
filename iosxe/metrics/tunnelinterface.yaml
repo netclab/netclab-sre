@@ -21,6 +21,13 @@ spec:
         gauge:
           path: [metadata]
           valueFrom: [generation]
+    - name: created_time
+      help: When the object was created, as a Unix time.
+      each:
+        type: Gauge
+        gauge:
+          path: [metadata]
+          valueFrom: [creationTimestamp]
     - name: condition_observed_generation
       help: >-
         Generation of the spec each condition was last set for; a Ready for an older
