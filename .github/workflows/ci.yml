@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PROMTOOL: docker run --rm -v ${{ github.workspace }}:/w:ro -w /w --entrypoint promtool prom/prometheus:v3.16.0
+      PROMTOOL: docker run --rm -v ${{ github.workspace }}:/w:ro -w /w --entrypoint promtool prom/prometheus:v3.17.0
     steps:
     - uses: actions/checkout@v7
     - name: check rules
